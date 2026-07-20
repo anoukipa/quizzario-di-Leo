@@ -5,353 +5,245 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Quizzario - Armeno per Leo</title>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; overflow-x: hidden; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif; background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #a1c4fd 100%); background-attachment: fixed; color: #2d3436; min-height: 100vh; padding: 16px; display: flex; justify-content: center; align-items: flex-start; }
-.app { width: 100%; max-width: 480px; background: white; border-radius: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); padding: 24px 22px 30px; position: relative; overflow: hidden; }
-.app::before { content: ''; position: absolute; top: -80px; right: -80px; width: 200px; height: 200px; background: radial-gradient(circle, #ffd93d, transparent); opacity: 0.4; border-radius: 50%; pointer-events: none; }
-header { text-align: center; margin-bottom: 18px; position: relative; z-index: 1; }
-h1 { font-size: 34px; font-weight: 900; background: linear-gradient(90deg, #ff6b6b, #ff8e53, #ffb84d); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -1px; margin-bottom: 2px; }
-.subtitle { font-size: 13px; color: #636e72; font-weight: 500; }
-.mascot { width: 110px; height: 110px; margin: 0 auto 8px; display: block; transition: transform 0.3s ease; }
-.mascot.happy { animation: bounce 0.6s ease; }
-.mascot.sad { animation: shake 0.5s ease; }
-@keyframes bounce { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-15px) rotate(-5deg); } 60% { transform: translateY(-8px) rotate(5deg); } }
-@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px) rotate(-3deg); } 75% { transform: translateX(8px) rotate(3deg); } }
-.hud { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
-.stat { flex: 1; background: #f8f9fe; border: 2px solid #eef0f7; border-radius: 16px; padding: 8px 10px; text-align: center; }
-.stat-label { font-size: 10px; color: #808a9a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-.stat-value { font-size: 20px; font-weight: 800; color: #2d3436; margin-top: 2px; }
-.stat-value.points { color: #ff6b35; } .stat-value.streak { color: #6c5ce7; } .stat-value.best { color: #00b894; }
-.screen { display: none; animation: fadeIn 0.35s ease; }
-.screen.active { display: block; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.welcome { background: linear-gradient(135deg, #fff3cd, #ffe4b5); border-radius: 20px; padding: 14px 16px; margin-bottom: 14px; font-size: 14px; text-align: center; line-height: 1.5; }
-.welcome b { color: #d63031; }
-.section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #808a9a; font-weight: 800; margin: 14px 4px 8px; }
-.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.cat-btn { background: white; border: 2px solid #eef0f7; border-radius: 18px; padding: 14px 10px; cursor: pointer; text-align: center; font-family: inherit; transition: all 0.2s; position: relative; }
-.cat-btn:active { transform: scale(0.95); }
-.cat-btn:hover { border-color: #ff8e53; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255,142,83,0.2); }
-.cat-emoji { font-size: 30px; display: block; margin-bottom: 4px; }
-.cat-name { font-size: 13px; font-weight: 700; color: #2d3436; }
-.cat-count { font-size: 10px; color: #808a9a; margin-top: 2px; }
-.cat-btn.mixed { grid-column: span 2; background: linear-gradient(135deg, #ff6b6b, #ff8e53); border: none; color: white; }
-.cat-btn.mixed .cat-name, .cat-btn.mixed .cat-count { color: white; }
-.cat-btn.mixed .cat-count { opacity: 0.9; }
-.progress-bar { height: 8px; background: #eef0f7; border-radius: 100px; overflow: hidden; margin-bottom: 16px; }
-.progress-fill { height: 100%; background: linear-gradient(90deg, #ff6b6b, #ff8e53, #ffb84d); border-radius: 100px; transition: width 0.4s ease; width: 0%; }
-.question-card { background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); border-radius: 22px; padding: 22px 18px; text-align: center; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(161,196,253,0.4); }
-.q-prompt { font-size: 13px; color: #2d3436; opacity: 0.75; font-weight: 600; margin-bottom: 6px; }
-.q-word { font-size: 26px; font-weight: 900; color: #2d3436; line-height: 1.25; word-break: break-word; }
-.q-flag { font-size: 22px; font-weight: 800; margin-bottom: 4px; color: #2d3436; letter-spacing: 2px; }
-.options { display: flex; flex-direction: column; gap: 10px; }
-.option { background: white; border: 2px solid #eef0f7; border-radius: 16px; padding: 14px 16px; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; text-align: left; transition: all 0.2s; color: #2d3436; display: flex; align-items: center; gap: 10px; }
-.option::before { content: attr(data-letter); display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; border-radius: 50%; background: #eef0f7; color: #636e72; font-size: 13px; font-weight: 800; flex-shrink: 0; }
-.option:active { transform: scale(0.98); }
-.option:hover:not(:disabled) { border-color: #ff8e53; background: #fff8f2; }
-.option.correct { background: linear-gradient(135deg, #55efc4, #00b894); border-color: #00b894; color: white; animation: pop 0.4s ease; }
-.option.correct::before { background: white; color: #00b894; }
-.option.wrong { background: linear-gradient(135deg, #ff7675, #d63031); border-color: #d63031; color: white; animation: wiggle 0.4s ease; }
-.option.wrong::before { background: white; color: #d63031; }
-.option:disabled { cursor: default; opacity: 0.6; }
-.option.correct, .option.wrong { opacity: 1; }
-@keyframes pop { 0%,100% { transform: scale(1);} 50% { transform: scale(1.03);} }
-@keyframes wiggle { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
-.feedback { text-align: center; margin-top: 14px; font-size: 14px; font-weight: 700; min-height: 22px; }
-.feedback.good { color: #00b894; } .feedback.bad { color: #d63031; }
-.btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 16px; font-size: 16px; font-weight: 800; font-family: inherit; cursor: pointer; background: linear-gradient(135deg, #ff6b6b, #ff8e53); color: white; margin-top: 12px; box-shadow: 0 6px 18px rgba(255,107,107,0.35); transition: transform 0.15s; }
-.btn:active { transform: scale(0.97); }
-.btn.secondary { background: white; color: #636e72; border: 2px solid #eef0f7; box-shadow: none; }
-.result-card { background: linear-gradient(135deg, #ffecd2, #fcb69f); border-radius: 22px; padding: 22px; text-align: center; margin-bottom: 14px; }
-.result-title { font-size: 24px; font-weight: 900; margin-bottom: 6px; color: #2d3436;}
-.result-score { font-size: 42px; font-weight: 900; color: #ff6b35; margin: 6px 0; }
-.result-msg { font-size: 14px; color: #2d3436; font-weight: 600; line-height: 1.4; }
-.badges { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap;}
-.badge { background: white; padding: 6px 12px; border-radius: 100px; font-size: 12px; font-weight: 700; color: #2d3436; }
-.confetti { position: fixed; top: -10px; width: 10px; height: 14px; pointer-events: none; z-index: 100; animation: fall 2.2s ease-out forwards; }
-@keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: 0; } }
-footer { text-align: center; margin-top: 18px; font-size: 11px; color: #808a9a; }
-footer b { color: #ff6b35; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow-x: hidden; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif; background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #a1c4fd 100%); background-attachment: fixed; color: #2d3436; min-height: 100vh; padding: 16px; display: flex; justify-content: center; align-items: flex-start; }
+  .app { width: 100%; max-width: 480px; background: white; border-radius: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); padding: 24px 22px 30px; position: relative; overflow: hidden; }
+  .app::before { content: ''; position: absolute; top: -80px; right: -80px; width: 200px; height: 200px; background: radial-gradient(circle, #ffd93d, transparent); opacity: 0.4; border-radius: 50%; pointer-events: none; }
+  header { text-align: center; margin-bottom: 18px; position: relative; z-index: 1; }
+  h1 { font-size: 34px; font-weight: 900; background: linear-gradient(90deg, #ff6b6b, #ff8e53, #ffb84d); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -1px; margin-bottom: 2px; }
+  .subtitle { font-size: 13px; color: #636e72; font-weight: 500; }
+  .mascot { width: 110px; height: 110px; margin: 0 auto 8px; display: block; transition: transform 0.3s ease; }
+  .mascot.happy { animation: bounce 0.6s ease; }
+  .mascot.sad { animation: shake 0.5s ease; }
+  @keyframes bounce { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-15px) rotate(-5deg); } 60% { transform: translateY(-8px) rotate(5deg); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px) rotate(-3deg); } 75% { transform: translateX(8px) rotate(3deg); } }
+  .hud { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+  .stat { flex: 1; background: #f8f9fe; border: 2px solid #eef0f7; border-radius: 16px; padding: 8px 10px; text-align: center; }
+  .stat-label { font-size: 10px; color: #808a9a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 20px; font-weight: 800; color: #2d3436; margin-top: 2px; }
+  .stat-value.points { color: #ff6b35; } .stat-value.streak { color: #6c5ce7; } .stat-value.best { color: #00b894; }
+  .screen { display: none; animation: fadeIn 0.35s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .welcome { background: linear-gradient(135deg, #fff3cd, #ffe4b5); border-radius: 20px; padding: 14px 16px; margin-bottom: 14px; font-size: 14px; text-align: center; line-height: 1.5; }
+  .welcome b { color: #d63031; }
+  .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #808a9a; font-weight: 800; margin: 14px 4px 8px; }
+  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cat-btn { background: white; border: 2px solid #eef0f7; border-radius: 18px; padding: 14px 10px; cursor: pointer; text-align: center; font-family: inherit; transition: all 0.2s; position: relative; }
+  .cat-btn:active { transform: scale(0.95); }
+  .cat-btn:hover { border-color: #ff8e53; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255,142,83,0.2); }
+  .cat-emoji { font-size: 30px; display: block; margin-bottom: 4px; }
+  .cat-name { font-size: 13px; font-weight: 700; color: #2d3436; }
+  .cat-count { font-size: 10px; color: #808a9a; margin-top: 2px; }
+  .cat-btn.mixed { grid-column: span 2; background: linear-gradient(135deg, #ff6b6b, #ff8e53); border: none; color: white; }
+  .cat-btn.mixed .cat-name, .cat-btn.mixed .cat-count { color: white; }
+  .cat-btn.mixed .cat-count { opacity: 0.9; }
+  .progress-bar { height: 8px; background: #eef0f7; border-radius: 100px; overflow: hidden; margin-bottom: 16px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #ff6b6b, #ff8e53, #ffb84d); border-radius: 100px; transition: width 0.4s ease; width: 0%; }
+  .question-card { background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); border-radius: 22px; padding: 22px 18px; text-align: center; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(161,196,253,0.4); }
+  .q-prompt { font-size: 13px; color: #2d3436; opacity: 0.75; font-weight: 600; margin-bottom: 6px; }
+  .q-word { font-size: 26px; font-weight: 900; color: #2d3436; line-height: 1.25; word-break: break-word; }
+  .q-flag { font-size: 22px; font-weight: 800; margin-bottom: 4px; color: #2d3436; letter-spacing: 2px; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option { background: white; border: 2px solid #eef0f7; border-radius: 16px; padding: 14px 16px; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; text-align: left; transition: all 0.2s; color: #2d3436; display: flex; align-items: center; gap: 10px; }
+  .option::before { content: attr(data-letter); display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; border-radius: 50%; background: #eef0f7; color: #636e72; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+  .option:active { transform: scale(0.98); }
+  .option:hover:not(:disabled) { border-color: #ff8e53; background: #fff8f2; }
+  .option.correct { background: linear-gradient(135deg, #55efc4, #00b894); border-color: #00b894; color: white; animation: pop 0.4s ease; }
+  .option.correct::before { background: white; color: #00b894; }
+  .option.wrong { background: linear-gradient(135deg, #ff7675, #d63031); border-color: #d63031; color: white; animation: wiggle 0.4s ease; }
+  .option.wrong::before { background: white; color: #d63031; }
+  .option:disabled { cursor: default; opacity: 0.6; }
+  .option.correct, .option.wrong { opacity: 1; }
+  @keyframes pop { 0%,100% { transform: scale(1);} 50% { transform: scale(1.03);} }
+  @keyframes wiggle { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+  .feedback { text-align: center; margin-top: 14px; font-size: 14px; font-weight: 700; min-height: 22px; }
+  .feedback.good { color: #00b894; } .feedback.bad { color: #d63031; }
+  .btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 16px; font-size: 16px; font-weight: 800; font-family: inherit; cursor: pointer; background: linear-gradient(135deg, #ff6b6b, #ff8e53); color: white; margin-top: 12px; box-shadow: 0 6px 18px rgba(255,107,107,0.35); transition: transform 0.15s; }
+  .btn:active { transform: scale(0.97); }
+  .btn.secondary { background: white; color: #636e72; border: 2px solid #eef0f7; box-shadow: none; }
+  .result-card { background: linear-gradient(135deg, #ffecd2, #fcb69f); border-radius: 22px; padding: 22px; text-align: center; margin-bottom: 14px; }
+  .result-title { font-size: 24px; font-weight: 900; margin-bottom: 6px; color: #2d3436;}
+  .result-score { font-size: 42px; font-weight: 900; color: #ff6b35; margin: 6px 0; }
+  .result-msg { font-size: 14px; color: #2d3436; font-weight: 600; line-height: 1.4; }
+  .badges { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap;}
+  .badge { background: white; padding: 6px 12px; border-radius: 100px; font-size: 12px; font-weight: 700; color: #2d3436; }
+  .confetti { position: fixed; top: -10px; width: 10px; height: 14px; pointer-events: none; z-index: 100; animation: fall 2.2s ease-out forwards; }
+  @keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: 0; } }
+  footer { text-align: center; margin-top: 18px; font-size: 11px; color: #808a9a; }
+  footer b { color: #ff6b35; }
 </style>
 </head>
 <body>
 <div class="app">
-<header>
-<svg class="mascot" id="mascot" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-<ellipse cx="100" cy="150" rx="55" ry="35" fill="#8B6F47"/>
-<circle cx="100" cy="95" r="55" fill="#A9855F"/>
-<path d="M 60 70 Q 65 60 70 70" stroke="#5C4A32" stroke-width="3" fill="none"/>
-<path d="M 80 60 Q 85 50 90 60" stroke="#5C4A32" stroke-width="3" fill="none"/>
-<path d="M 110 60 Q 115 50 120 60" stroke="#5C4A32" stroke-width="3" fill="none"/>
-<path d="M 130 70 Q 135 60 140 70" stroke="#5C4A32" stroke-width="3" fill="none"/>
-<polygon points="55,55 45,20 80,45" fill="#A9855F"/>
-<polygon points="145,55 155,20 120,45" fill="#A9855F"/>
-<polygon points="55,52 50,32 72,48" fill="#F5B5C0"/>
-<polygon points="145,52 150,32 128,48" fill="#F5B5C0"/>
-<ellipse cx="80" cy="95" rx="9" ry="12" fill="white"/>
-<ellipse cx="120" cy="95" rx="9" ry="12" fill="white"/>
-<ellipse cx="80" cy="97" rx="5" ry="9" fill="#2d3436" id="eyeL"/>
-<ellipse cx="120" cy="97" rx="5" ry="9" fill="#2d3436" id="eyeR"/>
-<circle cx="82" cy="93" r="2" fill="white"/>
-<circle cx="122" cy="93" r="2" fill="white"/>
-<path d="M 95 112 L 105 112 L 100 118 Z" fill="#F5B5C0"/>
-<path d="M 100 118 Q 92 128 85 122" stroke="#5C4A32" stroke-width="2" fill="none" stroke-linecap="round" id="mouthL"/>
-<path d="M 100 118 Q 108 128 115 122" stroke="#5C4A32" stroke-width="2" fill="none" stroke-linecap="round" id="mouthR"/>
-<line x1="55" y1="115" x2="80" y2="118" stroke="#5C4A32" stroke-width="1.5"/>
-<line x1="55" y1="122" x2="80" y2="122" stroke="#5C4A32" stroke-width="1.5"/>
-<line x1="145" y1="115" x2="120" y2="118" stroke="#5C4A32" stroke-width="1.5"/>
-<line x1="145" y1="122" x2="120" y2="122" stroke="#5C4A32" stroke-width="1.5"/>
-<polygon points="90,155 100,150 90,145" fill="#ff6b6b"/>
-<polygon points="110,155 100,150 110,145" fill="#ff6b6b"/>
-<circle cx="100" cy="150" r="3" fill="#d63031"/>
-</svg>
-<h1>Quizzario</h1>
-<div class="subtitle">Impariamo l'armeno con Miao!</div>
-</header>
-<div class="hud">
-<div class="stat"><div class="stat-label">Punti</div><div class="stat-value points" id="hudPoints">0</div></div>
-<div class="stat"><div class="stat-label">Serie</div><div class="stat-value streak" id="hudStreak">0</div></div>
-<div class="stat"><div class="stat-label">Record</div><div class="stat-value best" id="hudBest">0</div></div>
+  <header>
+    <svg class="mascot" id="mascot" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="150" rx="55" ry="35" fill="#8B6F47"/>
+      <circle cx="100" cy="95" r="55" fill="#A9855F"/>
+      <path d="M 60 70 Q 65 60 70 70" stroke="#5C4A32" stroke-width="3" fill="none"/>
+      <path d="M 80 60 Q 85 50 90 60" stroke="#5C4A32" stroke-width="3" fill="none"/>
+      <path d="M 110 60 Q 115 50 120 60" stroke="#5C4A32" stroke-width="3" fill="none"/>
+      <path d="M 130 70 Q 135 60 140 70" stroke="#5C4A32" stroke-width="3" fill="none"/>
+      <polygon points="55,55 45,20 80,45" fill="#A9855F"/>
+      <polygon points="145,55 155,20 120,45" fill="#A9855F"/>
+      <polygon points="55,52 50,32 72,48" fill="#F5B5C0"/>
+      <polygon points="145,52 150,32 128,48" fill="#F5B5C0"/>
+      <ellipse cx="80" cy="95" rx="9" ry="12" fill="white"/>
+      <ellipse cx="120" cy="95" rx="9" ry="12" fill="white"/>
+      <ellipse cx="80" cy="97" rx="5" ry="9" fill="#2d3436" id="eyeL"/>
+      <ellipse cx="120" cy="97" rx="5" ry="9" fill="#2d3436" id="eyeR"/>
+      <circle cx="82" cy="93" r="2" fill="white"/>
+      <circle cx="122" cy="93" r="2" fill="white"/>
+      <path d="M 95 112 L 105 112 L 100 118 Z" fill="#F5B5C0"/>
+      <path d="M 100 118 Q 92 128 85 122" stroke="#5C4A32" stroke-width="2" fill="none" stroke-linecap="round" id="mouthL"/>
+      <path d="M 100 118 Q 108 128 115 122" stroke="#5C4A32" stroke-width="2" fill="none" stroke-linecap="round" id="mouthR"/>
+      <line x1="55" y1="115" x2="80" y2="118" stroke="#5C4A32" stroke-width="1.5"/>
+      <line x1="55" y1="122" x2="80" y2="122" stroke="#5C4A32" stroke-width="1.5"/>
+      <line x1="145" y1="115" x2="120" y2="118" stroke="#5C4A32" stroke-width="1.5"/>
+      <line x1="145" y1="122" x2="120" y2="122" stroke="#5C4A32" stroke-width="1.5"/>
+      <polygon points="90,155 100,150 90,145" fill="#ff6b6b"/>
+      <polygon points="110,155 100,150 110,145" fill="#ff6b6b"/>
+      <circle cx="100" cy="150" r="3" fill="#d63031"/>
+    </svg>
+    <h1>Quizzario</h1>
+    <div class="subtitle">Impariamo l'armeno con Miao!</div>
+  </header>
+  <div class="hud">
+    <div class="stat"><div class="stat-label">Punti</div><div class="stat-value points" id="hudPoints">0</div></div>
+    <div class="stat"><div class="stat-label">Serie</div><div class="stat-value streak" id="hudStreak">0</div></div>
+    <div class="stat"><div class="stat-label">Record</div><div class="stat-value best" id="hudBest">0</div></div>
+  </div>
+  <div class="screen active" id="home">
+    <div class="welcome">Ciao <b>Leo</b>! Scegli un argomento e vediamo quanti punti riesci a fare!</div>
+    <div class="section-title">Scegli una categoria</div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+  <div class="screen" id="quiz">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="question-card">
+      <div class="q-flag" id="qFlag">HY</div>
+      <div class="q-prompt" id="qPrompt">Cosa significa in italiano?</div>
+      <div class="q-word" id="qWord">-</div>
+    </div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn secondary" id="quitBtn">Torna a casa</button>
+  </div>
+  <div class="screen" id="result">
+    <div class="result-card">
+      <div class="result-title" id="resultTitle">Bravissimo!</div>
+      <div class="result-score" id="resultScore">0 / 10</div>
+      <div class="result-msg" id="resultMsg">Continua cosi!</div>
+      <div class="badges" id="badges"></div>
+    </div>
+    <button class="btn" id="playAgain">Rigioca</button>
+    <button class="btn secondary" id="backHome">Menu principale</button>
+  </div>
+  <footer>Fatto con amore da Mamma - <b>Quizzario v3</b></footer>
 </div>
-<div class="screen active" id="home">
-<div class="welcome">Ciao <b>Leo</b>! Scegli un argomento e vediamo quanti punti riesci a fare!</div>
-<div class="section-title">Scegli una categoria</div>
-<div class="cat-grid" id="catGrid"></div>
-</div>
-<div class="screen" id="quiz">
-<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-<div class="question-card">
-<div class="q-flag" id="qFlag">HY</div>
-<div class="q-prompt" id="qPrompt">Cosa significa in italiano?</div>
-<div class="q-word" id="qWord">-</div>
-</div>
-<div class="options" id="options"></div>
-<div class="feedback" id="feedback"></div>
-<button class="btn secondary" id="quitBtn">Torna a casa</button>
-</div>
-<div class="screen" id="result">
-<div class="result-card">
-<div class="result-title" id="resultTitle">Bravissimo!</div>
-<div class="result-score" id="resultScore">0 / 10</div>
-<div class="result-msg" id="resultMsg">Continua cosi!</div>
-<div class="badges" id="badges"></div>
-</div>
-<button class="btn" id="playAgain">Rigioca</button>
-<button class="btn secondary" id="backHome">Menu principale</button>
-</div>
-<footer>Fatto con amore da Mamma - <b>Quizzario v2</b></footer>
-</div>
+
+<!-- QUI carichiamo il file delle parole -->
+<script src="parole.js"></script>
+
 <script>
-const VOCAB = {
-saluti: { name: "Saluti", emoji: "\uD83D\uDC4B", words: [
-{ hy: "Barev", it: "Ciao" }, { hy: "Voxjuyn", it: "Ciao (saluto)" }, { hy: "Barev Dzez", it: "Salve (formale)" },
-{ hy: "Vonc es", it: "Come stai" }, { hy: "Vonc eq", it: "Come state" }, { hy: "Lav em", it: "Sto bene" },
-{ hy: "Vat em", it: "Sto male" }, { hy: "Normal", it: "Normale" }, { hy: "Shnorhakalutyun", it: "Grazie" },
-{ hy: "Mersi", it: "Grazie (informale)" }, { hy: "Hacheli e", it: "Piacere" }, { hy: "Ctesutyun", it: "Arrivederci" },
-{ hy: "Hajoxutyun", it: "Arrivederci / In bocca al lupo" } ]},
-presentazioni: { name: "Presentazioni", emoji: "\uD83D\uDDE3\uFE0F", words: [
-{ hy: "Inch a qo anuny?", it: "Come ti chiami?" }, { hy: "Im anuny Leo e", it: "Il mio nome e Leo" },
-{ hy: "Qani tarekan es?", it: "Quanti anni hai?" }, { hy: "Es ut tarekan em", it: "Ho otto anni" },
-{ hy: "Vortexic es?", it: "Di dove sei?" }, { hy: "Es Italiayic em", it: "Sono dell'Italia" },
-{ hy: "Es Daniayic em", it: "Sono della Danimarca" }, { hy: "Es Hayastanic em", it: "Sono dell'Armenia" },
-{ hy: "Sa inch e?", it: "Cos'e?" }, { hy: "Ur es gnum?", it: "Dove vai?" }, { hy: "Ov ka?", it: "Chi c'e?" },
-{ hy: "Inch es anum?", it: "Cosa stai facendo?" }, { hy: "Chgitem", it: "Non lo so" },
-{ hy: "Um", it: "Di chi" }, { hy: "Sa um payusakn e?", it: "Di chi e questo zaino?" },
-{ hy: "Sa um tunn e?", it: "Di chi e questa casa?" } ]},
-paesi: { name: "Paesi e Lingue", emoji: "\uD83C\uDF0D", words: [
-{ hy: "Hayastan", it: "Armenia" }, { hy: "Italia", it: "Italia" }, { hy: "Dania", it: "Danimarca" },
-{ hy: "Hay", it: "Armeno (persona)" }, { hy: "Hayeren", it: "Armeno (lingua)" }, { hy: "Italeren", it: "Italiano (lingua)" },
-{ hy: "Ispania", it: "Spagna" }, { hy: "Ispaniayum", it: "In Spagna" }, { hy: "Yerevan", it: "Yerevan (capitale)" },
-{ hy: "Yerevanum", it: "A Yerevan" },
-{ hy: "Ayo", it: "Si (formale)" }, { hy: "Ha", it: "Si (informale)" }, { hy: "Voch", it: "No (formale)" }, { hy: "Che", it: "No (informale)" } ]},
-famiglia: { name: "Famiglia e Amici", emoji: "\uD83D\uDC6A", words: [
-{ hy: "Yntaniq", it: "Famiglia" }, { hy: "Mama", it: "Mamma" }, { hy: "Mayrik", it: "Mamma" },
-{ hy: "Papa", it: "Papa" }, { hy: "Hayrik", it: "Papa" }, { hy: "Axper", it: "Fratello" },
-{ hy: "Exbayr", it: "Fratello" }, { hy: "Quyr", it: "Sorella" }, { hy: "Papik", it: "Nonno" },
-{ hy: "Tatik", it: "Nonna" }, { hy: "Ynker", it: "Amico" }, { hy: "Ynkeruhi", it: "Amica" },
-{ hy: "Ynkerner", it: "Amici (plurale)" }, { hy: "Amenamot ynker", it: "Migliore amico" },
-{ hy: "Im ynkery", it: "Il mio amico" } ]},
-luoghi: { name: "Luoghi e Cose", emoji: "\uD83C\uDFE0", words: [
-{ hy: "Tun", it: "Casa" }, { hy: "Dprots", it: "Scuola" }, { hy: "Sar", it: "Montagna" },
-{ hy: "Matit", it: "Matita" }, { hy: "Xndzor", it: "Mela" }, { hy: "Hats", it: "Pane" },
-{ hy: "Girq", it: "Libro" }, { hy: "Payusak", it: "Zaino" }, { hy: "Jur", it: "Acqua" },
-{ hy: "Arev", it: "Sole" }, { hy: "Xot", it: "Erba" }, { hy: "Shor", it: "Vestito / Gonna" },
-{ hy: "Surch", it: "Caffe" }, { hy: "Ayntex", it: "La (posto)" } ]},
-persone: { name: "Persone e Animali", emoji: "\uD83D\uDC31", words: [
-{ hy: "Txa", it: "Ragazzo" }, { hy: "Axjik", it: "Ragazza" }, { hy: "Katu", it: "Gatto" }, { hy: "Shun", it: "Cane" },
-{ hy: "Spritz", it: "Spritz (il nostro gatto)" } ]},
-colori: { name: "Colori", emoji: "\uD83C\uDFA8", words: [
-{ hy: "Guyn", it: "Colore" }, { hy: "Karmir", it: "Rosso" }, { hy: "Narnjaguyn", it: "Arancione" },
-{ hy: "Deghin", it: "Giallo" }, { hy: "Kapuyt", it: "Blu" }, { hy: "Kanach", it: "Verde" },
-{ hy: "Manushakaguyn", it: "Viola" }, { hy: "Vardaguyn", it: "Rosa" }, { hy: "Spitak", it: "Bianco" },
-{ hy: "Mokhraguyn", it: "Grigio" }, { hy: "Sev", it: "Nero" }, { hy: "Shaganakaguyn", it: "Marrone" } ]},
-aggettivi: { name: "Aggettivi", emoji: "\uD83D\uDCCF", words: [
-{ hy: "Mets", it: "Grande" }, { hy: "Poqr", it: "Piccolo" }, { hy: "Lav", it: "Buono / Bene" }, { hy: "Sirun", it: "Bello / Carino" },
-{ hy: "Bari", it: "Gentile" }, { hy: "Amenamot", it: "Migliore" }, { hy: "Nuyn", it: "Stesso / Stessa" } ]},
-verbi: { name: "Verbi", emoji: "\uD83C\uDFC3", words: [
-{ hy: "Xosel", it: "Parlare" }, { hy: "Utel", it: "Mangiare" }, { hy: "Sovorel", it: "Studiare" },
-{ hy: "Qnel", it: "Dormire" }, { hy: "Gnal", it: "Andare" }, { hy: "Unenal", it: "Avere" },
-{ hy: "Uzenal", it: "Volere" }, { hy: "Sirel", it: "Amare / Piacere" }, { hy: "Nkarel", it: "Disegnare" },
-{ hy: "Aprel", it: "Vivere" }, { hy: "Anel", it: "Fare" }, { hy: "Xmel", it: "Bere" },
-{ hy: "Durs gal", it: "Uscire" }, { hy: "Anckacnel", it: "Passare (tempo)" }, { hy: "Talis e", it: "Lui/lei da" },
-{ hy: "Xaxal", it: "Giocare" }, { hy: "Xaxum e", it: "Sta giocando" }, { hy: "Xaxum en", it: "Stanno giocando" },
-{ hy: "Aprum e", it: "Vive" }, { hy: "Sovorum e", it: "Studia" }, { hy: "Utum e", it: "Sta mangiando" } ]},
-tempo: { name: "Corpo e Tempo", emoji: "\u23F0", words: [
-{ hy: "Mazer", it: "Capelli" }, { hy: "Achqer", it: "Occhi" }, { hy: "Or", it: "Giorno" },
-{ hy: "Amen", it: "Ogni" }, { hy: "Amen or", it: "Ogni giorno" }, { hy: "Aysor", it: "Oggi" },
-{ hy: "Irar het", it: "Insieme" }, { hy: "Jamanak", it: "Tempo" }, { hy: "Menak", it: "Da solo" }, { hy: "Qo het", it: "Con te" },
-{ hy: "Hima", it: "Adesso / Ora" }, { hy: "Shabat", it: "Settimana / Sabato" }, { hy: "Miasin", it: "Insieme" },
-{ hy: "Amen shabat", it: "Ogni settimana" } ]},
-pronomi: { name: "Pronomi e Avere", emoji: "\uD83D\uDC64", words: [
-{ hy: "Es", it: "Io" }, { hy: "Du", it: "Tu" }, { hy: "Na", it: "Lui / Lei" },
-{ hy: "Menq", it: "Noi" }, { hy: "Duq", it: "Voi" }, { hy: "Nranq", it: "Loro" },
-{ hy: "Es unem", it: "Io ho" }, { hy: "Du unes", it: "Tu hai" }, { hy: "Na uni", it: "Lui/lei ha" },
-{ hy: "Menq unenq", it: "Noi abbiamo" }, { hy: "Duq uneq", it: "Voi avete" }, { hy: "Nranq unen", it: "Loro hanno" },
-{ hy: "Irenc", it: "Loro (di loro)" }, { hy: "Im", it: "Mio / Mia" }, { hy: "Qo", it: "Tuo / Tua" }, { hy: "Nra", it: "Suo / Sua" } ]},
-volere: { name: "Voglio / Vogliamo", emoji: "\uD83D\uDCAD", words: [
-{ hy: "Es uzum em utel", it: "Io voglio mangiare" },
-{ hy: "Menq uzum enq xosel hayeren", it: "Noi vogliamo parlare armeno" },
-{ hy: "Es uzum em sovorel hayeren", it: "Io voglio studiare armeno" },
-{ hy: "Es uzum em xmel", it: "Io voglio bere" },
-{ hy: "Es uzum em xaxal", it: "Io voglio giocare" },
-{ hy: "Du uzum es qnel?", it: "Tu vuoi dormire?" },
-{ hy: "Na uzum e gnal", it: "Lui/lei vuole andare" },
-{ hy: "Im shuny sirum e xaxal", it: "Il mio cane ama giocare" },
-{ hy: "Axjiky uni mi katu", it: "La ragazza ha un gatto" } ]},
-possessivo: { name: "Il possessivo con -i", emoji: "\uD83D\uDD17", words: [
-{ hy: "Annai xndzory", it: "La mela di Anna" },
-{ hy: "Mamayi payusaky", it: "La borsa della mamma" },
-{ hy: "Leoi katun", it: "Il gatto di Leo" },
-{ hy: "Sonayi shuny", it: "Il cane di Sona" },
-{ hy: "Mariayi quyry", it: "La sorella di Maria" },
-{ hy: "Elioti axpery", it: "Il fratello di Eliot" },
-{ hy: "Tatiki payusaky", it: "La borsa della nonna" },
-{ hy: "Tatiki tunn e", it: "E la casa della nonna" },
-{ hy: "Papayi anuny", it: "Il nome del papa" },
-{ hy: "Papiki katun", it: "Il gatto del nonno" },
-{ hy: "Im papiki katun", it: "Il gatto del mio nonno" },
-{ hy: "Txayi payusakn e", it: "E lo zaino del ragazzo" },
-{ hy: "Arturi ynkery", it: "L'amico di Artur" },
-{ hy: "Leoi katun sirun e", it: "Il gatto di Leo e bello" },
-{ hy: "Elioti axpery Leonardon e", it: "Il fratello di Eliot e Leonardo" },
-{ hy: "Im papayi anuny Paolo e", it: "Il nome del mio papa e Paolo" },
-{ hy: "Inch a qo papayi anuny?", it: "Come si chiama il tuo papa?" } ]},
-aram: { name: "La storia di Aram", emoji: "\uD83D\uDC66", words: [
-{ hy: "Aramy tas tarekan e", it: "Aram ha dieci anni" },
-{ hy: "Na aprum e Ispaniayum", it: "Lui vive in Spagna" },
-{ hy: "Bayc hay e", it: "Ma e armeno" },
-{ hy: "Aramy sovorum e dprocum", it: "Aram studia a scuola" },
-{ hy: "Na amen or gnum e ayntex", it: "Lui ci va ogni giorno" },
-{ hy: "Arami dprocy poqr e", it: "La scuola di Aram e piccola" },
-{ hy: "Ayntex na uni shat ynkerner", it: "Li lui ha molti amici" },
-{ hy: "Amenamot ynkeroj anuny Artur e", it: "Il migliore amico si chiama Artur" },
-{ hy: "Nranq sovorum en nuyn dprocum", it: "Loro studiano nella stessa scuola" },
-{ hy: "Artury uni sev mazer", it: "Artur ha i capelli neri" },
-{ hy: "Na shat bari e", it: "Lui e molto gentile" },
-{ hy: "Artury sirum e football xaxal", it: "Ad Artur piace giocare a calcio" },
-{ hy: "Nranq miasin football en xaxum", it: "Loro giocano a calcio insieme" },
-{ hy: "Es u du sovorum enq hayeren miasin", it: "Io e te studiamo armeno insieme" },
-{ hy: "Vardavar", it: "Vardavar (festa dell'acqua)" },
-{ hy: "Jroci", it: "Festa dell'acqua" } ]}
-};
 const state = { points: 0, streak: 0, best: parseInt(localStorage.getItem('quizzario_best') || '0'), currentPool: [], currentIndex: 0, currentCorrect: 0, quizLength: 10, currentWord: null, currentDir: 'hy2it' };
 const $ = id => document.getElementById(id);
 function show(s) { document.querySelectorAll('.screen').forEach(x => x.classList.remove('active')); $(s).classList.add('active'); }
 function updateHud() { $('hudPoints').textContent = state.points; $('hudStreak').textContent = state.streak; $('hudBest').textContent = state.best; }
 function mascotReact(good) {
-const m = $('mascot'); m.classList.remove('happy','sad'); void m.offsetWidth; m.classList.add(good ? 'happy' : 'sad');
-if (good) { $('mouthL').setAttribute('d','M 100 118 Q 92 132 82 124'); $('mouthR').setAttribute('d','M 100 118 Q 108 132 118 124'); }
-else { $('mouthL').setAttribute('d','M 100 122 Q 92 115 85 120'); $('mouthR').setAttribute('d','M 100 122 Q 108 115 115 120'); }
-setTimeout(() => { $('mouthL').setAttribute('d','M 100 118 Q 92 128 85 122'); $('mouthR').setAttribute('d','M 100 118 Q 108 128 115 122'); }, 1500);
+  const m = $('mascot'); m.classList.remove('happy','sad'); void m.offsetWidth; m.classList.add(good ? 'happy' : 'sad');
+  if (good) { $('mouthL').setAttribute('d','M 100 118 Q 92 132 82 124'); $('mouthR').setAttribute('d','M 100 118 Q 108 132 118 124'); }
+  else { $('mouthL').setAttribute('d','M 100 122 Q 92 115 85 120'); $('mouthR').setAttribute('d','M 100 122 Q 108 115 115 120'); }
+  setTimeout(() => { $('mouthL').setAttribute('d','M 100 118 Q 92 128 85 122'); $('mouthR').setAttribute('d','M 100 118 Q 108 128 115 122'); }, 1500);
 }
 function confetti() {
-const colors = ['#ff6b6b','#ff8e53','#ffb84d','#55efc4','#a1c4fd','#6c5ce7','#ffd93d'];
-for (let i = 0; i < 40; i++) {
-const c = document.createElement('div'); c.className = 'confetti';
-c.style.left = Math.random() * 100 + 'vw'; c.style.background = colors[Math.floor(Math.random()*colors.length)];
-c.style.animationDelay = (Math.random() * 0.4) + 's'; c.style.animationDuration = (1.8 + Math.random()*1) + 's';
-document.body.appendChild(c); setTimeout(() => c.remove(), 3000);
-}
+  const colors = ['#ff6b6b','#ff8e53','#ffb84d','#55efc4','#a1c4fd','#6c5ce7','#ffd93d'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('div'); c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay = (Math.random() * 0.4) + 's'; c.style.animationDuration = (1.8 + Math.random()*1) + 's';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 3000);
+  }
 }
 function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function buildHome() {
-const grid = $('catGrid'); grid.innerHTML = '';
-const mixCount = Object.values(VOCAB).reduce((s,c) => s + c.words.length, 0);
-const mix = document.createElement('button'); mix.className = 'cat-btn mixed';
-mix.innerHTML = '<span class="cat-emoji">\uD83C\uDFB2</span><div class="cat-name">Tutto Mescolato!</div><div class="cat-count">' + mixCount + ' parole - sfida completa</div>';
-mix.onclick = () => startQuiz('mixed'); grid.appendChild(mix);
-Object.entries(VOCAB).forEach(([key, cat]) => {
-const btn = document.createElement('button'); btn.className = 'cat-btn';
-btn.innerHTML = '<span class="cat-emoji">' + cat.emoji + '</span><div class="cat-name">' + cat.name + '</div><div class="cat-count">' + cat.words.length + ' parole</div>';
-btn.onclick = () => startQuiz(key); grid.appendChild(btn);
-});
+  const grid = $('catGrid'); grid.innerHTML = '';
+  const mixCount = Object.values(VOCAB).reduce((s,c) => s + c.words.length, 0);
+  const mix = document.createElement('button'); mix.className = 'cat-btn mixed';
+  mix.innerHTML = '<span class="cat-emoji">\uD83C\uDFB2</span><div class="cat-name">Tutto Mescolato!</div><div class="cat-count">' + mixCount + ' parole - sfida completa</div>';
+  mix.onclick = () => startQuiz('mixed'); grid.appendChild(mix);
+  Object.entries(VOCAB).forEach(([key, cat]) => {
+    const btn = document.createElement('button'); btn.className = 'cat-btn';
+    btn.innerHTML = '<span class="cat-emoji">' + cat.emoji + '</span><div class="cat-name">' + cat.name + '</div><div class="cat-count">' + cat.words.length + ' parole</div>';
+    btn.onclick = () => startQuiz(key); grid.appendChild(btn);
+  });
 }
 function startQuiz(catKey) {
-let pool;
-if (catKey === 'mixed') pool = Object.values(VOCAB).flatMap(c => c.words);
-else pool = VOCAB[catKey].words.slice();
-state.currentPool = shuffle(pool); state.quizLength = Math.min(10, state.currentPool.length);
-state.currentIndex = 0; state.currentCorrect = 0; state.points = 0; state.streak = 0;
-updateHud(); show('quiz'); nextQuestion();
+  let pool;
+  if (catKey === 'mixed') pool = Object.values(VOCAB).flatMap(c => c.words);
+  else pool = VOCAB[catKey].words.slice();
+  state.currentPool = shuffle(pool); state.quizLength = Math.min(10, state.currentPool.length);
+  state.currentIndex = 0; state.currentCorrect = 0; state.points = 0; state.streak = 0;
+  updateHud(); show('quiz'); nextQuestion();
 }
 function nextQuestion() {
-if (state.currentIndex >= state.quizLength) return endQuiz();
-const word = state.currentPool[state.currentIndex]; state.currentWord = word;
-state.currentDir = Math.random() < 0.5 ? 'hy2it' : 'it2hy';
-const isHy2It = state.currentDir === 'hy2it';
-$('qFlag').textContent = isHy2It ? 'HY' : 'IT';
-$('qPrompt').textContent = isHy2It ? 'Cosa significa in italiano?' : 'Come si dice in armeno?';
-$('qWord').textContent = isHy2It ? word.hy : word.it;
-const correctAnswer = isHy2It ? word.it : word.hy;
-const allOthers = [];
-Object.values(VOCAB).forEach(c => { c.words.forEach(w => { const val = isHy2It ? w.it : w.hy; if (val !== correctAnswer) allOthers.push(val); }); });
-const distractors = shuffle(allOthers).slice(0, 3);
-const options = shuffle([correctAnswer, ...distractors]);
-const container = $('options'); container.innerHTML = '';
-const letters = ['A','B','C','D'];
-options.forEach((opt, i) => {
-const btn = document.createElement('button'); btn.className = 'option'; btn.textContent = opt;
-btn.setAttribute('data-letter', letters[i]);
-btn.onclick = () => handleAnswer(btn, opt === correctAnswer, correctAnswer);
-container.appendChild(btn);
-});
-$('feedback').textContent = ''; $('feedback').className = 'feedback';
-$('progressFill').style.width = ((state.currentIndex / state.quizLength) * 100) + '%';
+  if (state.currentIndex >= state.quizLength) return endQuiz();
+  const word = state.currentPool[state.currentIndex]; state.currentWord = word;
+  state.currentDir = Math.random() < 0.5 ? 'hy2it' : 'it2hy';
+  const isHy2It = state.currentDir === 'hy2it';
+  $('qFlag').textContent = isHy2It ? 'HY' : 'IT';
+  $('qPrompt').textContent = isHy2It ? 'Cosa significa in italiano?' : 'Come si dice in armeno?';
+  $('qWord').textContent = isHy2It ? word.hy : word.it;
+  const correctAnswer = isHy2It ? word.it : word.hy;
+  const allOthers = [];
+  Object.values(VOCAB).forEach(c => { c.words.forEach(w => { const val = isHy2It ? w.it : w.hy; if (val !== correctAnswer) allOthers.push(val); }); });
+  const distractors = shuffle(allOthers).slice(0, 3);
+  const options = shuffle([correctAnswer, ...distractors]);
+  const container = $('options'); container.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  options.forEach((opt, i) => {
+    const btn = document.createElement('button'); btn.className = 'option'; btn.textContent = opt;
+    btn.setAttribute('data-letter', letters[i]);
+    btn.onclick = () => handleAnswer(btn, opt === correctAnswer, correctAnswer);
+    container.appendChild(btn);
+  });
+  $('feedback').textContent = ''; $('feedback').className = 'feedback';
+  $('progressFill').style.width = ((state.currentIndex / state.quizLength) * 100) + '%';
 }
 function handleAnswer(btn, isCorrect, correctAnswer) {
-document.querySelectorAll('.option').forEach(b => { b.disabled = true; if (b.textContent === correctAnswer) b.classList.add('correct'); });
-if (isCorrect) {
-state.streak++; const bonus = state.streak >= 3 ? 5 : 0; const gained = 10 + bonus;
-state.points += gained; state.currentCorrect++;
-const msgs = ['Bravissimo!','Perfetto!','Giusto!','Fantastico!','Ottimo!'];
-$('feedback').textContent = msgs[Math.floor(Math.random()*msgs.length)] + ' +' + gained + (bonus ? ' (bonus serie!)' : '');
-$('feedback').className = 'feedback good'; mascotReact(true);
-if (state.streak >= 3) confetti();
-} else {
-btn.classList.add('wrong'); state.streak = 0;
-$('feedback').textContent = 'Ops! La risposta era: ' + correctAnswer;
-$('feedback').className = 'feedback bad'; mascotReact(false);
-}
-updateHud();
-setTimeout(() => { state.currentIndex++; nextQuestion(); }, isCorrect ? 1100 : 1900);
+  document.querySelectorAll('.option').forEach(b => { b.disabled = true; if (b.textContent === correctAnswer) b.classList.add('correct'); });
+  if (isCorrect) {
+    state.streak++; const bonus = state.streak >= 3 ? 5 : 0; const gained = 10 + bonus;
+    state.points += gained; state.currentCorrect++;
+    const msgs = ['Bravissimo!','Perfetto!','Giusto!','Fantastico!','Ottimo!'];
+    $('feedback').textContent = msgs[Math.floor(Math.random()*msgs.length)] + ' +' + gained + (bonus ? ' (bonus serie!)' : '');
+    $('feedback').className = 'feedback good'; mascotReact(true);
+    if (state.streak >= 3) confetti();
+  } else {
+    btn.classList.add('wrong'); state.streak = 0;
+    $('feedback').textContent = 'Ops! La risposta era: ' + correctAnswer;
+    $('feedback').className = 'feedback bad'; mascotReact(false);
+  }
+  updateHud();
+  setTimeout(() => { state.currentIndex++; nextQuestion(); }, isCorrect ? 1100 : 1900);
 }
 function endQuiz() {
-$('progressFill').style.width = '100%';
-const total = state.quizLength; const c = state.currentCorrect; const pct = (c / total) * 100;
-$('resultScore').textContent = c + ' / ' + total;
-let title, msg;
-if (pct === 100) { title = 'Fantastico Leo!'; msg = 'Punteggio perfetto! Sei un campione dell\u0027armeno!'; confetti(); setTimeout(confetti, 400); }
-else if (pct >= 80) { title = 'Bravissimo!'; msg = 'Grande risultato! Continua cosi!'; confetti(); }
-else if (pct >= 60) { title = 'Ben fatto!'; msg = 'Stai imparando tantissimo. Riprova!'; }
-else if (pct >= 40) { title = 'Continua Leo!'; msg = 'Ancora un po\u0027 di pratica e ci sei!'; }
-else { title = 'Non mollare!'; msg = 'Ogni gatto cade in piedi. Riprova!'; }
-$('resultTitle').textContent = title; $('resultMsg').textContent = msg;
-const badges = $('badges'); badges.innerHTML = '';
-badges.innerHTML += '<div class="badge">' + state.points + ' punti</div>';
-if (state.streak >= 3) badges.innerHTML += '<div class="badge">Serie ' + state.streak + '</div>';
-if (state.points > state.best) { state.best = state.points; localStorage.setItem('quizzario_best', state.best); badges.innerHTML += '<div class="badge">Nuovo record!</div>'; }
-updateHud(); show('result');
+  $('progressFill').style.width = '100%';
+  const total = state.quizLength; const c = state.currentCorrect; const pct = (c / total) * 100;
+  $('resultScore').textContent = c + ' / ' + total;
+  let title, msg;
+  if (pct === 100) { title = 'Fantastico Leo!'; msg = 'Punteggio perfetto! Sei un campione dell\u0027armeno!'; confetti(); setTimeout(confetti, 400); }
+  else if (pct >= 80) { title = 'Bravissimo!'; msg = 'Grande risultato! Continua cosi!'; confetti(); }
+  else if (pct >= 60) { title = 'Ben fatto!'; msg = 'Stai imparando tantissimo. Riprova!'; }
+  else if (pct >= 40) { title = 'Continua Leo!'; msg = 'Ancora un po\u0027 di pratica e ci sei!'; }
+  else { title = 'Non mollare!'; msg = 'Ogni gatto cade in piedi. Riprova!'; }
+  $('resultTitle').textContent = title; $('resultMsg').textContent = msg;
+  const badges = $('badges'); badges.innerHTML = '';
+  badges.innerHTML += '<div class="badge">' + state.points + ' punti</div>';
+  if (state.streak >= 3) badges.innerHTML += '<div class="badge">Serie ' + state.streak + '</div>';
+  if (state.points > state.best) { state.best = state.points; localStorage.setItem('quizzario_best', state.best); badges.innerHTML += '<div class="badge">Nuovo record!</div>'; }
+  updateHud(); show('result');
 }
 $('quitBtn').onclick = () => show('home');
 $('playAgain').onclick = () => { state.currentPool = shuffle(state.currentPool); state.currentIndex = 0; state.currentCorrect = 0; state.points = 0; state.streak = 0; updateHud(); show('quiz'); nextQuestion(); };
@@ -359,3 +251,4 @@ $('backHome').onclick = () => show('home');
 buildHome(); updateHud();
 </script>
 </body>
+</html>
